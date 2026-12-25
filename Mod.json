@@ -1,0 +1,13 @@
+{
+  "geode": "6.1.0",
+  "gd": { "win": "2.2091", "android": "2.2091" },
+  "id": "itzsugo14.mi_buffer",
+  "name": "Mi Input Buffer",
+  "version": "v0.1.0",
+  "developer": "itzsugo14",
+  "description": "Buffer de clicks tempranos. Altera el input: tus runs no son legit.",
+  "settings": {
+    "enabled": { "type": "bool", "name": "Activado", "default": true },
+    "ticks": { "type": "int", "name": "Ventana (ticks a 240 Hz)", "default": 8, "min": 1, "max": 24 }
+  }
+}
