@@ -5,25 +5,33 @@
 
 using namespace geode::prelude;
 
-// Idea: si haces un click corto en el aire (cubo, ball, spider), el juego lo
-// pierde. Aqui se retrasa el "soltar" hasta aterrizar o agotar la ventana.
-
 namespace {
     struct Buffer {
-        float held = 0.f;     // tiempo desde que se pulso
-        float left = 0.f;     // tiempo restante antes de soltar
-        bool pending = false; // hay un "soltar" retenido
+        float held = 0.f;
+        float left = 0.f;
+        bool pending = false;
     };
     Buffer g_buf[2];
 
-    // En PlayerObject::update, dt va en 1/60 s: un tick de 240 Hz = 0.25
-    float window() {
-        return Mod::get()->getSettingValue<int64_t>("ticks") * 0.25f;
+    char const* key(PlayerObject* p) {
+        if (p->m_isShip) return "ticks-ship";
+        if (p->m_isBird) return "ticks-ufo";
+        if (p->m_isDart) return "ticks-wave";
+        if (p->m_isSwing) return "ticks-swing";
+        if (p->m_isBall) return "ticks-ball";
+        if (p->m_isRobot) return "ticks-robot";
+        if (p->m_isSpider) return "ticks-spider";
+        return "ticks-cube";
     }
 
-    bool eligible(PlayerObject* p) {
-        return p && !p->m_isOnGround && !p->m_isShip && !p->m_isBird
-            && !p->m_isDart && !p->m_isRobot && !p->m_isSwing;
+    // un tick de 240 Hz = 0.25 en unidades de dt
+    float window(PlayerObject* p) {
+        return Mod::get()->getSettingValue<int64_t>(key(p)) * 0.25f;
+    }
+
+    // modos en los que aterrizar consume el click
+    bool groundMode(PlayerObject* p) {
+        return !p->m_isShip && !p->m_isBird && !p->m_isDart && !p->m_isSwing;
     }
 }
 
@@ -36,16 +44,17 @@ class $modify(GJBaseGameLayer) {
 
         auto& b = g_buf[isPlayer1 ? 0 : 1];
         if (down) {
-            // nuevo click con un "soltar" retenido: soltar primero
             if (b.pending) GJBaseGameLayer::handleButton(false, button, isPlayer1);
             b = {};
         } else {
             auto p = isPlayer1 ? m_player1 : m_player2;
-            float left = window() - b.held;
-            if (eligible(p) && left > 0.f) {
-                b.pending = true;
-                b.left = left;
-                return;
+            if (p && !(groundMode(p) && p->m_isOnGround)) {
+                float left = window(p) - b.held;
+                if (left > 0.f) {
+                    b.pending = true;
+                    b.left = left;
+                    return;
+                }
             }
             b.pending = false;
         }
@@ -67,10 +76,9 @@ class $modify(PlayerObject) {
         b.held += dt;
         if (!b.pending) return;
         b.left -= dt;
-        // si ya estaba en el suelo, este update ya consumio el salto
-        if (wasOnGround || b.left <= 0.f) {
+        if ((groundMode(this) && wasOnGround) || b.left <= 0.f) {
             b.pending = false;
-            b.held = window(); // para que el "soltar" no se vuelva a retener
+            b.held = 999.f;
             pl->handleButton(false, 1, i == 0);
         }
     }
@@ -81,7 +89,7 @@ class $modify(PlayLayer) {
         for (int i = 0; i < 2; i++) {
             if (g_buf[i].pending) {
                 g_buf[i].pending = false;
-                g_buf[i].held = window();
+                g_buf[i].held = 999.f;
                 this->handleButton(false, 1, i == 0);
             }
             g_buf[i] = {};
