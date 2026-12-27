@@ -3,11 +3,18 @@
   "gd": { "win": "2.2091", "android": "2.2091" },
   "id": "itzsugo14.mi_buffer",
   "name": "Mi Input Buffer",
-  "version": "v0.1.0",
+  "version": "v0.2.0",
   "developer": "itzsugo14",
-  "description": "Buffer de clicks tempranos. Altera el input: tus runs no son legit.",
+  "description": "Buffer de input para todos los modos. Tus runs no son legit.",
   "settings": {
     "enabled": { "type": "bool", "name": "Activado", "default": true },
-    "ticks": { "type": "int", "name": "Ventana (ticks a 240 Hz)", "default": 8, "min": 1, "max": 24 }
+    "ticks-cube": { "type": "int", "name": "Cubo", "default": 8, "min": 0, "max": 60 },
+    "ticks-ship": { "type": "int", "name": "Ship", "default": 4, "min": 0, "max": 60 },
+    "ticks-ball": { "type": "int", "name": "Ball", "default": 8, "min": 0, "max": 60 },
+    "ticks-ufo": { "type": "int", "name": "UFO", "default": 4, "min": 0, "max": 60 },
+    "ticks-wave": { "type": "int", "name": "Wave", "default": 4, "min": 0, "max": 60 },
+    "ticks-robot": { "type": "int", "name": "Robot", "default": 8, "min": 0, "max": 60 },
+    "ticks-spider": { "type": "int", "name": "Spider", "default": 8, "min": 0, "max": 60 },
+    "ticks-swing": { "type": "int", "name": "Swing", "default": 4, "min": 0, "max": 60 }
   }
 }
